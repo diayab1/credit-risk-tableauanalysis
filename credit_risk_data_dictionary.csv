@@ -1,0 +1,13 @@
+column,dtype,missing_pct
+Loan Purpose,object,0.0
+Checking,int64,0.0
+Savings,int64,0.0
+Months Customer,int64,0.0
+Months Employed,int64,0.0
+Gender,object,0.0
+Marital Status,object,0.0
+Age,int64,0.0
+Housing,object,0.0
+Years,int64,0.0
+Job,object,0.0
+Credit Risk,object,0.0

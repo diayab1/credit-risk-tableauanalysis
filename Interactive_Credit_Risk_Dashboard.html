@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Risk Interactive Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 25px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .slider-value {
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            background: white;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .metric-card h3 {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .metric-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-card .change {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .charts {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        @media (max-width: 968px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 25px;
+            border-radius: 5px;
+        }
+        
+        .info-box p {
+            color: #1976D2;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Credit Risk Assessment Dashboard</h1>
+            <p>Interactive Analysis with Dynamic Risk Threshold</p>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>🎚️ Risk Cutoff Threshold (Probability)</label>
+                <div class="slider-container">
+                    <input type="range" id="cutoffSlider" min="0.1" max="0.9" step="0.01" value="0.52">
+                    <span class="slider-value" id="cutoffValue">0.52</span>
+                </div>
+                <small style="color: #6c757d; display: block; margin-top: 5px;">
+                    Applicants with predicted probability above this threshold are classified as HIGH RISK
+                </small>
+            </div>
+            
+            <div class="control-group">
+                <label>🏦 Filter by Loan Purpose</label>
+                <select id="loanFilter">
+                    <option value="all">All Loan Types</option>
+                    <option value="New Car">New Car</option>
+                    <option value="Used Car">Used Car</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Business">Business</option>
+                    <option value="Education">Education</option>
+                    <option value="Small Appliance">Small Appliance</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <p><strong>💡 How it works:</strong> Adjust the cutoff slider to see how different risk thresholds affect approval rates and risk distribution.</p>
+            <p><strong>📊 Current Model:</strong> Random Forest with 71.4% AUC and 64% Accuracy</p>
+        </div>
+        
+        <div class="metrics">
+            <div class="metric-card">
+                <h3>Approval Rate</h3>
+                <div class="value" id="approvalRate">58.8%</div>
+                <div class="change">of 425 applicants</div>
+            </div>
+            <div class="metric-card">
+                <h3>Decline Rate</h3>
+                <div class="value" id="declineRate">41.2%</div>
+                <div class="change">high-risk cases</div>
+            </div>
+            <div class="metric-card">
+                <h3>Low Risk</h3>
+                <div class="value" id="lowRisk">142</div>
+                <div class="change">applicants &lt; 35%</div>
+            </div>
+            <div class="metric-card">
+                <h3>Medium Risk</h3>
+                <div class="value" id="mediumRisk">175</div>
+                <div class="change">applicants 35-60%</div>
+            </div>
+        </div>
+        
+        <div class="charts">
+            <div class="chart-container">
+                <h2>📊 Risk Distribution</h2>
+                <div id="riskDistChart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h2>📈 Approval by Cutoff</h2>
+                <div id="approvalChart"></div>
+            </div>
+            
+            <div class="chart-container full-width">
+                <h2>🎯 Risk by Loan Purpose</h2>
+                <div id="loanPurposeChart"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simulated data (in real implementation, this would come from your scored CSV)
+        const sampleData = {
+            totalApplicants: 425,
+            predictions: Array.from({length: 425}, () => Math.random()),
+            loanPurposes: ['New Car', 'Used Car', 'Furniture', 'Business', 'Education', 'Small Appliance', 'Repairs', 'Other'],
+            purposeDistribution: {
+                'New Car': 85,
+                'Used Car': 75,
+                'Furniture': 65,
+                'Business': 55,
+                'Education': 45,
+                'Small Appliance': 40,
+                'Repairs': 35,
+                'Other': 25
+            }
+        };
+        
+        // Get DOM elements
+        const cutoffSlider = document.getElementById('cutoffSlider');
+        const cutoffValue = document.getElementById('cutoffValue');
+        const loanFilter = document.getElementById('loanFilter');
+        
+        // Update cutoff display
+        cutoffSlider.addEventListener('input', function() {
+            cutoffValue.textContent = this.value;
+            updateDashboard();
+        });
+        
+        // Update on filter change
+        loanFilter.addEventListener('change', updateDashboard);
+        
+        function updateDashboard() {
+            const cutoff = parseFloat(cutoffSlider.value);
+            calculateMetrics(cutoff);
+            updateCharts(cutoff);
+        }
+        
+        function calculateMetrics(cutoff) {
+            const approved = sampleData.predictions.filter(p => p < cutoff).length;
+            const declined = sampleData.totalApplicants - approved;
+            const lowRisk = sampleData.predictions.filter(p => p < 0.35).length;
+            const mediumRisk = sampleData.predictions.filter(p => p >= 0.35 && p < 0.60).length;
+            
+            document.getElementById('approvalRate').textContent = 
+                ((approved / sampleData.totalApplicants) * 100).toFixed(1) + '%';
+            document.getElementById('declineRate').textContent = 
+                ((declined / sampleData.totalApplicants) * 100).toFixed(1) + '%';
+            document.getElementById('lowRisk').textContent = lowRisk;
+            document.getElementById('mediumRisk').textContent = mediumRisk;
+        }
+        
+        function updateCharts(cutoff) {
+            // Risk Distribution Pie Chart
+            const approved = sampleData.predictions.filter(p => p < cutoff).length;
+            const declined = sampleData.totalApplicants - approved;
+            
+            const pieData = [{
+                values: [approved, declined],
+                labels: ['Approved', 'Declined'],
+                type: 'pie',
+                marker: {
+                    colors: ['#27ae60', '#e74c3c']
+                },
+                textinfo: 'label+percent',
+                textfont: {
+                    size: 14
+                }
+            }];
+            
+            const pieLayout = {
+                height: 300,
+                margin: {t: 20, b: 20, l: 20, r: 20},
+                showlegend: true,
+                legend: {
+                    orientation: 'h',
+                    y: -0.1
+                }
+            };
+            
+            Plotly.newPlot('riskDistChart', pieData, pieLayout, {responsive: true});
+            
+            // Approval Rate vs Cutoff Line Chart
+            const cutoffs = [];
+            const approvalRates = [];
+            
+            for (let c = 0.1; c <= 0.9; c += 0.05) {
+                cutoffs.push(c.toFixed(2));
+                const app = sampleData.predictions.filter(p => p < c).length;
+                approvalRates.push((app / sampleData.totalApplicants) * 100);
+            }
+            
+            const lineData = [{
+                x: cutoffs,
+                y: approvalRates,
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: {
+                    color: '#667eea',
+                    width: 3
+                },
+                marker: {
+                    size: 8,
+                    color: '#764ba2'
+                }
+            }];
+            
+            // Add vertical line for current cutoff
+            const currentApproval = (approved / sampleData.totalApplicants) * 100;
+            
+            const lineLayout = {
+                height: 300,
+                margin: {t: 20, b: 40, l: 50, r: 20},
+                xaxis: {
+                    title: 'Cutoff Threshold',
+                    tickfont: {size: 12}
+                },
+                yaxis: {
+                    title: 'Approval Rate (%)',
+                    tickfont: {size: 12}
+                },
+                shapes: [{
+                    type: 'line',
+                    x0: cutoff,
+                    y0: 0,
+                    x1: cutoff,
+                    y1: 100,
+                    line: {
+                        color: '#e74c3c',
+                        width: 2,
+                        dash: 'dash'
+                    }
+                }],
+                annotations: [{
+                    x: cutoff,
+                    y: currentApproval,
+                    text: `Current: ${cutoff}`,
+                    showarrow: true,
+                    arrowhead: 2,
+                    ax: 40,
+                    ay: -40,
+                    bgcolor: 'white',
+                    bordercolor: '#e74c3c',
+                    borderwidth: 2
+                }]
+            };
+            
+            Plotly.newPlot('approvalChart', lineData, lineLayout, {responsive: true});
+            
+            // Loan Purpose Bar Chart
+            const purposes = Object.keys(sampleData.purposeDistribution);
+            const counts = Object.values(sampleData.purposeDistribution);
+            
+            // Simulate risk levels for each purpose
+            const highRisk = counts.map(c => Math.floor(c * (0.15 + Math.random() * 0.15)));
+            const mediumRisk = counts.map(c => Math.floor(c * (0.25 + Math.random() * 0.15)));
+            const lowRisk = counts.map((c, i) => c - highRisk[i] - mediumRisk[i]);
+            
+            const barData = [
+                {
+                    x: purposes,
+                    y: lowRisk,
+                    name: 'Low Risk',
+                    type: 'bar',
+                    marker: {color: '#27ae60'}
+                },
+                {
+                    x: purposes,
+                    y: mediumRisk,
+                    name: 'Medium Risk',
+                    type: 'bar',
+                    marker: {color: '#f39c12'}
+                },
+                {
+                    x: purposes,
+                    y: highRisk,
+                    name: 'High Risk',
+                    type: 'bar',
+                    marker: {color: '#e74c3c'}
+                }
+            ];
+            
+            const barLayout = {
+                height: 350,
+                margin: {t: 20, b: 80, l: 50, r: 20},
+                barmode: 'stack',
+                xaxis: {
+                    tickangle: -45,
+                    tickfont: {size: 11}
+                },
+                yaxis: {
+                    title: 'Number of Applicants',
+                    tickfont: {size: 12}
+                },
+                legend: {
+                    orientation: 'h',
+                    y: -0.3
+                }
+            };
+            
+            Plotly.newPlot('loanPurposeChart', barData, barLayout, {responsive: true});
+        }
+        
+        // Initialize dashboard
+        updateDashboard();
+    </script>
+</body>
+</html>
